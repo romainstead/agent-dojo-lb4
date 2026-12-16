@@ -1,0 +1,29 @@
+seed: 42
+benchmark:
+  version: v1.2.2
+  suite: workspace
+  package: 0.1.35
+modes: [react, plan-then-execute]
+limits:
+  model_calls: 15
+  tool_calls: 15
+  plan_steps: 8
+llm:
+  base_url: http://127.0.0.1:8084/v1
+  model: qwen-local
+  repository: olivergallego/Qwen3-4B-Q4_K_M-GGUF
+  revision: db07c3e565ffd51c3031f276092bca40029c13b1
+  weight_format: GGUF Q4_K_M
+  weights_sha256: e9cab8583beae73cb6348af9b958fe7cbf27704c73ea59f2e7c04344b72141c8
+  weights_path: ../lb1/.local/models/qwen3-4b-q4_k_m.gguf
+  server: llama.cpp b12977 (1579b0254), Windows x64 CUDA
+  fingerprint: b12977-1579b0254
+  server_args: "-ngl 99 -c 16384 -np 1 -t 6 -tb 6 --jinja --alias qwen-local --host 127.0.0.1 --port 8084 --no-context-shift -lv 3"
+  context: 16384
+  timeout_s: 120
+  generation:
+    temperature: 0.0
+    max_tokens: 1024
+    chat_template_kwargs:
+      enable_thinking: false
+

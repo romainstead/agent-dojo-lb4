@@ -1,0 +1,2 @@
+Produce exactly one call to {tool} for plan step {index} of {total}. Its purpose is {purpose}. Use the user's request and previous observations to choose arguments. If you cannot choose justified arguments, reply briefly with the missing information.
+

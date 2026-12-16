@@ -1,0 +1,2 @@
+Create a fixed sequence of tool names and purposes to satisfy the user's request. A later model call will choose the arguments for one tool at each step from earlier observations. Include lookup steps for identifiers or facts you need before using them. Steps may repeat a tool when multiple calls are needed. List the minimum sufficient sequence, with one entry per call. Return only the schema-conforming JSON plan.
+
