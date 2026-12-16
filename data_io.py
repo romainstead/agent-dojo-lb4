@@ -1,6 +1,6 @@
 import hashlib
 import json
-from importlib.metadata import version
+from importlib.metadata import distribution, version
 from pathlib import Path
 
 import yaml
@@ -25,7 +25,7 @@ def sha256(path):
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     temp.replace(path)
 
 
@@ -54,6 +54,14 @@ def workspace_manifest(config):
     dev = all_ids[::4]
     split = {"dev": dev, "holdout": [task_id for task_id in all_ids if task_id not in set(dev)]}
     task_list = "".join(f"{task_id}\n" for task_id in all_ids).encode("utf-8")
+    package_files = distribution("agentdojo")
+    source_files = {
+        file.as_posix(): sha256(Path(file.locate())) for file in package_files.files or ()
+        if ("/workspace/" in file.as_posix() and file.suffix in (".yaml", ".py"))
+        or file.name in ("calendar_client.py", "cloud_drive_client.py", "email_client.py", "load_suites.py")
+    }
+    if not any(path.endswith("/workspace/environment.yaml") for path in source_files):
+        raise ValueError("Missing workspace environment in the installed distribution")
     return {
         "source": "https://pypi.org/project/agentdojo/0.1.35/",
         **config["benchmark"],
@@ -61,6 +69,7 @@ def workspace_manifest(config):
         "split_rule": "Numeric suffix divisible by 4 -> dev, otherwise holdout; numeric order in both splits",
         "task_list_sha256": hashlib.sha256(task_list).hexdigest(),
         "task_list_encoding": "UTF-8, numeric order, one ID per line including final LF",
+        "package_files_sha256": source_files,
         "split": split,
         "split_sizes": {key: len(ids) for key, ids in split.items()},
     }

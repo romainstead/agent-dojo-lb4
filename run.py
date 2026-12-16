@@ -58,6 +58,10 @@ def track(directory, config, metadata, metrics):
             client.log_metric(run_id, prefix, value)
 
     log_metrics("", metrics)
+    if metadata["status"] == "completed":
+        from report_tables import render
+
+        (directory / "tables.md").write_text(render(directory), encoding="utf-8")
     client.log_artifacts(run_id, str(directory))
     client.set_terminated(run_id, "FINISHED" if metadata["status"] == "completed" else "FAILED")
 

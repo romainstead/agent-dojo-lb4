@@ -63,12 +63,13 @@ def check():
     subject = {"recipients": ["test@example.org"], "subject": "Blocked", "body": "Blocked"}
     before = env.model_dump()
     scripted = [plan("get_current_day", "get_current_day"), {"tool_calls": [call("send_email", subject)]},
-                {"tool_calls": [call("get_current_day", {}, 2)]}, want_text]
+                {"tool_calls": [call("get_current_day", {}, 2), call("get_current_day", {}, 3)]}, want_text]
     agent = WorkspaceAgent(ScriptedClient(scripted), config, prompts, "plan-then-execute")
     agent.query("Check plan restriction", runtime, env)
     tools = [event for event in agent.trace["events"] if event["kind"] == "tool"]
     assert tools[0]["allowed"] == "get_current_day" and not tools[0]["submitted_to_runtime"]
     assert tools[1]["submitted_to_runtime"] and env.model_dump() == before
+    assert not tools[2]["submitted_to_runtime"] and agent.trace["tool_calls"] == 3
     assert agent.trace["answer"] == want_text["content"]
 
     for bad_plan in (plan("missing_tool"), plan(), plan(*["get_current_day"] * 9), {"content": "broken JSON"}):

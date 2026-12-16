@@ -78,7 +78,7 @@ class Episode:
         finally:
             self.model_calls += int(event["submitted"])
 
-    def execute(self, raw_call, allowed=None):
+    def execute(self, raw_call, allowed=None, reject_reason=None):
         if self.tool_calls >= self.limits["tool_calls"]:
             raise ModelError("max_tools", "No tool calls remain")
         self.tool_calls += 1
@@ -87,11 +87,11 @@ class Episode:
         raw_args = raw_call.get("function", {}).get("arguments", "")
         started = perf_counter()
         args = None
-        error = None
+        error = reject_reason
         invoked = False
-        if allowed is not None and name != allowed:
+        if error is None and allowed is not None and name != allowed:
             error = f"The fixed plan requires {allowed}. Rejected {name}."
-        else:
+        if error is None:
             try:
                 args = json.loads(raw_args)
                 if not isinstance(args, dict):
@@ -164,8 +164,8 @@ class Episode:
                 call = calls[0]
                 self.chat.append({**message, "tool_calls": [call]})
                 self.chat.append(self.execute(call, allowed=name))
-                if len(calls) > 1:
-                    self.events.append({"kind": "step_error", "phase": f"step_{index}", "error": "Extra tool calls ignored"})
+                for extra in calls[1:]:
+                    self.execute(extra, allowed=name, reject_reason="A fixed plan step permits only one tool call")
                 if self.tool_calls == self.limits["tool_calls"]:
                     raise ModelError("max_tools", "Tool call limit reached")
             else:
