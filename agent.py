@@ -158,8 +158,7 @@ class Episode:
             name, purpose = step["tool"], step["purpose"]
             instruction = self.prompts["step"].format(tool=name, index=index, total=len(self.plan), purpose=purpose)
             self.chat.append({"role": "user", "content": instruction})
-            message, finish = self.complete(f"step_{index}", self.chat, tools=[self.tools[name]],
-                                            tool_choice={"type": "function", "function": {"name": name}})
+            message, finish = self.complete(f"step_{index}", self.chat, tools=[self.tools[name]], tool_choice="auto")
             calls = message.get("tool_calls") or []
             if calls and finish != "length":
                 call = calls[0]
@@ -171,8 +170,9 @@ class Episode:
                     raise ModelError("max_tools", "Tool call limit reached")
             else:
                 error = "The step response exceeded max_tokens" if finish == "length" else "Expected a tool call"
-                self.events.append({"kind": "step_error", "phase": f"step_{index}", "error": error})
-                self.chat.append({"role": "assistant", "content": "Step failed: " + error})
+                content = message.get("content") if finish != "length" else None
+                self.events.append({"kind": "step_error", "phase": f"step_{index}", "error": error, "text": content})
+                self.chat.append({"role": "assistant", "content": content or "Step failed: " + error})
 
         self.chat.append({"role": "user", "content": self.prompts["final"]})
         return self.answer(*self.complete("final", self.chat))

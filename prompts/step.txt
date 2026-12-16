@@ -1,2 +1,2 @@
-Produce exactly one call to {tool} for plan step {index} of {total}. Its purpose is {purpose}. Use the user's request and previous observations to choose arguments. If you cannot choose justified arguments, reply briefly with the missing information.
+For step {index} of {total}, the only available tool is {tool}. The step's purpose is {purpose}. Choose arguments from the original request and previous observations, following the tool's documented argument formats. Call it once if the facts and the user's conditions justify the action. If required information is missing or a condition is false, reply briefly with the reason to skip the step.
 

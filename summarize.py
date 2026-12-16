@@ -45,8 +45,12 @@ def compute(directory):
         subsets = {"all": mode_rows, "success": [row for row in mode_rows if row["success"]],
                    "failure": [row for row in mode_rows if not row["success"]]}
         costs = {group: {field: distribution(subset, field) for field in COSTS} for group, subset in subsets.items()}
+        successful_input_by_steps = {group: distribution([
+            row for row in subsets["success"] if group in scheduled[key(row)]["groups"]
+        ], "input_tokens") for group in ("single_call", "multi_call")}
         metrics["modes"][mode] = {"groups": groups, "costs": costs, "failure_reasons": dict(Counter(
-            row["failure_reason"] for row in subsets["failure"])), "measured": len(mode_rows)}
+            row["failure_reason"] for row in subsets["failure"])), "measured": len(mode_rows),
+            "successful_input_by_steps": successful_input_by_steps}
 
     first, second = config["modes"]
     ids = {row["task_id"] for row in scheduled.values()}
